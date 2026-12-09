@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Microservices Console</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>E-Commerce Microservices</h1>
+        <p class="subtitle">Auth &bull; Product Categories &bull; Products</p>
+      </div>
+    </div>
+
+    <div class="status-group">
+      <span class="status-pill" id="status-auth">Auth: checking...</span>
+      <span class="status-pill" id="status-category">Category: checking...</span>
+      <span class="status-pill" id="status-product">Product: checking...</span>
+    </div>
+
+    <div class="user-bar" id="user-bar">
+      <span id="session-label">Not signed in</span>
+      <button class="btn btn-secondary btn-sm hidden" id="logout-btn" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="auth" type="button">Authentication</button>
+      <button class="tab" data-tab="categories" type="button">Product Categories</button>
+      <button class="tab" data-tab="products" type="button">Products</button>
+      <button class="tab" data-tab="settings" type="button">API Endpoints</button>
+    </nav>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- AUTH TAB -->
+    <section class="panel active" id="tab-auth">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Register User</h2>
+          <form id="register-form" class="form">
+            <label>Username *<input name="username" required minlength="3" placeholder="alice_dev" /></label>
+            <label>Email *<input name="email" type="email" required placeholder="alice@example.com" /></label>
+            <label>Full Name<input name="name" placeholder="Alice Doe" /></label>
+            <label>Password *<input name="password" type="password" required minlength="8" placeholder="Min 8 characters" /></label>
+            <div class="row-2">
+              <label>Country<input name="country" placeholder="India" /></label>
+              <label>Region<input name="region" placeholder="West" /></label>
+            </div>
+            <button class="btn btn-primary" type="submit">Create Account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Login</h2>
+          <form id="login-form" class="form">
+            <label>Email or Username *<input name="identifier" required placeholder="alice@example.com or alice_dev" /></label>
+            <label>Password *<input name="password" type="password" required placeholder="Your password" /></label>
+            <button class="btn btn-primary" type="submit">Sign In</button>
+          </form>
+
+          <div class="divider"><span>or</span></div>
+
+          <button class="btn btn-google" id="google-login-btn" type="button">
+            Continue with Google OAuth
+          </button>
+
+          <div id="user-profile-card" class="profile-box hidden">
+            <h3>Active Session</h3>
+            <pre id="user-profile-json"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIES TAB -->
+    <section class="panel" id="tab-categories">
+      <div class="grid-sidebar">
+        <div class="card">
+          <h2 id="category-form-title">New Category</h2>
+          <form id="category-form" class="form">
+            <input type="hidden" name="id" />
+            <label>Category Name *<input name="category_name" required placeholder="Electronics" /></label>
+            <div class="actions">
+              <button class="btn btn-primary" type="submit">Save Category</button>
+              <button class="btn btn-secondary hidden" id="category-cancel-btn" type="button">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Categories</h2>
+            <button class="btn btn-secondary btn-sm" id="refresh-categories-btn" type="button">Refresh</button>
+          </div>
+          <div id="categories-list" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS TAB -->
+    <section class="panel" id="tab-products">
+      <div class="grid-sidebar">
+        <div class="card">
+          <h2 id="product-form-title">New Product</h2>
+          <form id="product-form" class="form">
+            <input type="hidden" name="id" />
+            <label>Product Name *<input name="product_name" required placeholder="Wireless Mouse" /></label>
+            <label>Category
+              <select name="category_id" id="product-category-select">
+                <option value="">-- No Category --</option>
+              </select>
+            </label>
+            <label>Image URL<input name="image" placeholder="https://example.com/mouse.png" /></label>
+            <div class="row-2">
+              <label>Price *<input name="price" type="number" step="0.01" min="0" required placeholder="29.99" /></label>
+              <label>Currency<input name="currency" value="USD" maxlength="10" /></label>
+            </div>
+            <div class="row-2">
+              <label>Quantity<input name="qty" type="number" min="0" value="0" /></label>
+              <label>Weight<input name="weight" type="number" step="0.01" min="0" placeholder="0.12" /></label>
+            </div>
+            <label>Description<textarea name="description" rows="3" placeholder="Product description"></textarea></label>
+            <div class="actions">
+              <button class="btn btn-primary" type="submit">Save Product</button>
+              <button class="btn btn-secondary hidden" id="product-cancel-btn" type="button">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Products</h2>
+            <div class="actions">
+              <select id="filter-category-select" aria-label="Filter by category">
+                <option value="">All Categories</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="refresh-products-btn" type="button">Refresh</button>
+            </div>
+          </div>
+          <div id="products-list" class="product-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section class="panel" id="tab-settings">
+      <div class="card">
+        <h2>Microservice Base URLs</h2>
+        <p class="muted">When running via Docker Compose on port 3000, Nginx proxies <code>/api/*</code> automatically. For direct local Uvicorn ports, use <code>http://localhost:8000</code>, <code>8001</code>, and <code>8002</code>.</p>
+        <form id="settings-form" class="form">
+          <label>Auth Service URL<input name="authUrl" id="auth-url-input" /></label>
+          <label>Product Category Service URL<input name="categoryUrl" id="category-url-input" /></label>
+          <label>Product Service URL<input name="productUrl" id="product-url-input" /></label>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Save URLs</button>
+            <button class="btn btn-secondary" id="reset-urls-btn" type="button">Reset Defaults</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
