@@ -62,6 +62,21 @@ Each microservice runs independently against the shared `ecommerce` MongoDB data
 - Swagger UI: `http://localhost:8002/docs`
 - Endpoints: `GET /health`, `POST /products`, `GET /products`, `GET /products/{product_id}`, `PUT /products/{product_id}`, `DELETE /products/{product_id}`
 
+## Run with Docker Compose
+
+Build and start MongoDB, all three FastAPI microservices, and the Nginx frontend:
+
+```bash
+docker compose up --build
+```
+
+- **Frontend UI**: `http://localhost:3000`
+- **Auth API**: `http://localhost:8000/docs`
+- **Product Category API**: `http://localhost:8001/docs`
+- **Product API**: `http://localhost:8002/docs`
+
+*(You can also serve `frontend/` locally without Docker via `python3 -m http.server 3000 --directory frontend` while running Uvicorn on ports `8000`–`8002`.)*
+
 ## Run Tests
 
 ```bash

@@ -1,2 +1,87 @@
 services:
-  
+  mongo:
+    image: mongo:8.0
+    container_name: ecommerce_mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app_network
+
+  auth:
+    build:
+      context: .
+      dockerfile: ./app/services/auth/Dockerfile
+    container_name: auth_service
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/ecommerce
+      - MONGO_DB=ecommerce
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-secret-key-in-production}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-http://localhost:8000/auth/google/callback}
+    depends_on:
+      - mongo
+    ports:
+      - "8000:8000"
+    networks:
+      - app_network
+
+  product_category:
+    build:
+      context: .
+      dockerfile: ./app/services/product_category/Dockerfile
+    container_name: product_category_service
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/ecommerce
+      - MONGO_DB=ecommerce
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-secret-key-in-production}
+    depends_on:
+      - mongo
+    ports:
+      - "8001:8001"
+    networks:
+      - app_network
+
+  product:
+    build:
+      context: .
+      dockerfile: ./app/services/product/Dockerfile
+    container_name: product_service
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/ecommerce
+      - MONGO_DB=ecommerce
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-secret-key-in-production}
+    depends_on:
+      - mongo
+    ports:
+      - "8002:8002"
+    networks:
+      - app_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ecommerce_frontend
+    restart: unless-stopped
+    depends_on:
+      - auth
+      - product_category
+      - product
+    ports:
+      - "3000:80"
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge
+
+volumes:
+  mongo_data:

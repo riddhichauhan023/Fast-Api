@@ -4,6 +4,8 @@ import jwt
 from bson import ObjectId
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token as google_id_token
 from app.shared.config import settings
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -49,3 +51,15 @@ def get_optional_actor_id(
 
     sub = claims.get("sub")
     return ObjectId(sub) if isinstance(sub, str) and ObjectId.is_valid(sub) else None
+
+
+def verify_google_id_token(token: str) -> dict[str, Any]:
+    """Verify a Google ID token against configured GOOGLE_CLIENT_ID and return its claims."""
+    if not settings.google_client_id:
+        raise ValueError("GOOGLE_CLIENT_ID is not configured")
+
+    return google_id_token.verify_oauth2_token(
+        token,
+        google_requests.Request(),
+        settings.google_client_id,
+    )

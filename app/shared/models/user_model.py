@@ -16,6 +16,8 @@ class User(Document):
     password_hash = StringField(max_length=128, required=False)
     country = StringField(max_length=255)
     region = StringField(max_length=255)
+    auth_provider = StringField(default="local", max_length=50)
+    google_id = StringField(max_length=255, index=True)
     is_active = BooleanField(default=True)
     created_by = ObjectIdField()
     updated_by = ObjectIdField()
@@ -54,6 +56,7 @@ class User(Document):
             "name": self.name,
             "country": self.country,
             "region": self.region,
+            "auth_provider": self.auth_provider,
             "is_active": self.is_active,
             "last_login_date": self.last_login_date.isoformat() if self.last_login_date else None,
             "created_at": self.created_at.isoformat() if self.created_at else None,

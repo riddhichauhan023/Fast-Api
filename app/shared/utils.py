@@ -1,7 +1,8 @@
 import logging
 from typing import Any, Optional
 from bson import ObjectId
-from fastapi import status
+from fastapi import FastAPI, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pymongo.errors import OperationFailure, PyMongoError
 
@@ -78,3 +79,14 @@ def handle_db_error(exc: PyMongoError, action: str) -> JSONResponse:
         errors="Database error",
         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
     ).to_response()
+
+
+def configure_cors(app: FastAPI) -> None:
+    """Enable CORS for local frontend and containerized UI origins."""
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )

@@ -1,10 +1,14 @@
+from pathlib import Path
 from typing import Optional
 from urllib.parse import quote_plus
 from pydantic_settings import BaseSettings, SettingsConfigDict
+import logging
+_logger = logging.getLogger(__name__)
+
+ENV_FILE_PATH = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables or .env file."""
 
     app_name: str = "Auth Microservice"
     mongo_uri: Optional[str] = None
@@ -19,25 +23,30 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 60
 
+    google_client_id: Optional[str] = None
+    google_client_secret: Optional[str] = None
+    google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
+
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(ENV_FILE_PATH),
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
     @property
     def resolved_mongo_uri(self) -> str:
-        """Return MONGO_URI if set, otherwise build a URI with URL-encoded credentials."""
         if self.mongo_uri:
             return self.mongo_uri
 
         if self.mongo_user and self.mongo_password:
             user = quote_plus(self.mongo_user)
             password = quote_plus(self.mongo_password)
-            return (
+            url = (
                 f"mongodb://{user}:{password}@{self.mongo_host}:{self.mongo_port}"
                 f"/{self.mongo_db}?authSource={quote_plus(self.mongo_auth_source)}"
             )
+            _logger.info("--------url----- %s", url)
+            return url
 
         return f"mongodb://{self.mongo_host}:{self.mongo_port}/{self.mongo_db}"
 

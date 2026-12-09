@@ -2,12 +2,14 @@ from fastapi import FastAPI
 from app.services.auth.routes.auth import router as auth_router
 from app.shared.config import settings
 from app.shared.database import db_lifespan
+from app.shared.utils import configure_cors
 
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
     lifespan=db_lifespan,
 )
+configure_cors(app)
 
 app.include_router(auth_router)
 

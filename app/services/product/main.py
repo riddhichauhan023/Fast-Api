@@ -1,12 +1,14 @@
 from fastapi import FastAPI
 from app.services.product.routes.product import router as product_router
 from app.shared.database import db_lifespan
+from app.shared.utils import configure_cors
 
 app = FastAPI(
     title="Product Microservice",
     version="1.0.0",
     lifespan=db_lifespan,
 )
+configure_cors(app)
 
 app.include_router(product_router)
 
