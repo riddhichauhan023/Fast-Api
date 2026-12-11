@@ -1,6 +1,5 @@
 import logging
 import re
-import secrets
 from typing import Any, Optional
 from urllib.parse import urlencode
 import httpx
@@ -11,129 +10,39 @@ from pymongo.errors import PyMongoError
 
 from app.shared.config import settings
 from app.shared.models.user_model import User
-from app.shared.security import create_access_token, verify_google_id_token
+from app.shared.security import verify_google_id_token
 from app.shared.utils import ResponseData, clean_optional_str, handle_db_error
+from app.shared.dao.auth_dao import UserDao
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Auth"])
+user_dao = UserDao()
 
 EMAIL_PATTERN = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 
 
-def _find_user_by_identifier(email: str | None, username: str | None) -> User | None:
-    if email:
-        user = User.objects(email=email, deleted_at=None).first()
-        if user:
-            return user
-    if username:
-        return User.objects(username=username, deleted_at=None).first()
-    return None
-
-
-def _generate_unique_username(email: str) -> str:
-    base = re.sub(r"[^a-zA-Z0-9_.-]", "", email.split("@")[0])[:200] or "user"
-    if len(base) < 3:
-        base = f"{base}_user"
-    candidate = base
-    while User.objects(username=candidate).first():
-        candidate = f"{base}_{secrets.token_hex(3)}"
-    return candidate
-
-
-def _issue_login_response(user: User, message: str = "Login successful"):
-    if not user.is_active:
-        return ResponseData(
-            success=False,
-            errors="User account is inactive",
-            status=status.HTTP_403_FORBIDDEN,
-        ).to_response()
-
-    user.record_login()
-    access_token = create_access_token(
-        subject=str(user.id),
-        extra_claims={
-            "username": user.username,
-            "email": user.email,
-        },
-    )
-    return ResponseData(
-        success=True,
-        message=message,
-        data={
-            "access_token": access_token,
-            "token_type": "bearer",
-            "user": user.to_dict(),
-        },
-        status=status.HTTP_200_OK,
-    ).to_response()
-
-
-def _upsert_google_user(claims: dict[str, Any]) -> tuple[Optional[User], Any]:
-    google_sub = clean_optional_str(claims.get("sub"))
-    email = clean_optional_str(claims.get("email"))
-    if email:
-        email = email.lower()
-
-    if not google_sub or not email:
-        return None, ResponseData(
-            success=False,
-            errors="Google token is missing required user claims",
-            status=status.HTTP_401_UNAUTHORIZED,
-        ).to_response()
-
-    if claims.get("email_verified") is False:
-        return None, ResponseData(
-            success=False,
-            errors="Google account email is not verified",
-            status=status.HTTP_401_UNAUTHORIZED,
-        ).to_response()
-
-    user = User.objects(google_id=google_sub, deleted_at=None).first()
-    if not user:
-        user = User.objects(email=email, deleted_at=None).first()
-
-    if user:
-        if not user.google_id:
-            user.google_id = google_sub
-        if not user.name and clean_optional_str(claims.get("name")):
-            user.name = clean_optional_str(claims.get("name"))
-        if user.auth_provider == "local":
-            user.auth_provider = "google"
-        return user, None
-
-    user = User(
-        username=_generate_unique_username(email),
-        email=email,
-        name=clean_optional_str(claims.get("name")),
-        auth_provider="google",
-        google_id=google_sub,
-        is_active=True,
-    )
-    user.save()
-    return user, None
-
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register_user(
-    payload: dict[str, Any] = Body(
-        ...,
-        openapi_examples={
-            "default": {
-                "summary": "Register user payload",
-                "value": {
-                    "username": "alice_dev",
-                    "email": "alice@example.com",
-                    "name": "Alice Doe",
-                    "password": "StrongPassword123",
-                    "country": "India",
-                    "region": "West",
-                },
-            }
-        },
-    )
-):
+        payload: dict[str, Any] = Body(
+            ...,
+            openapi_examples={
+                "default": {
+                    "summary": "Register user payload",
+                    "value": {
+                        "username": "alice_dev",
+                        "email": "alice@example.com",
+                        "name": "Alice Doe",
+                        "password": "StrongPassword123",
+                        "country": "India",
+                        "region": "West",
+                    },
+                }
+            },
+        )
+    ):
     try:
         required_fields = ("email", "username", "password")
         missing_fields = [
@@ -231,19 +140,19 @@ def register_user(
 
 @router.post("/login", status_code=status.HTTP_200_OK)
 def login_user(
-    payload: dict[str, Any] = Body(
-        ...,
-        openapi_examples={
-            "default": {
-                "summary": "Login user payload",
-                "value": {
-                    "email": "alice@example.com",
-                    "password": "StrongPassword123",
+            payload: dict[str, Any] = Body(
+                ...,
+                openapi_examples={
+                    "default": {
+                        "summary": "Login user payload",
+                        "value": {
+                            "email": "alice@example.com",
+                            "password": "StrongPassword123",
+                        },
+                    }
                 },
-            }
-        },
-    )
-):
+            )
+        ):
     try:
         email = clean_optional_str(payload.get("email"))
         if email:
@@ -258,7 +167,7 @@ def login_user(
                 status=status.HTTP_400_BAD_REQUEST,
             ).to_response()
 
-        user = _find_user_by_identifier(email, username)
+        user = user_dao.get_user_by_email_username(email, username)
         if not user or not user.check_password(password):
             return ResponseData(
                 success=False,
@@ -266,7 +175,7 @@ def login_user(
                 status=status.HTTP_401_UNAUTHORIZED,
             ).to_response()
 
-        return _issue_login_response(user)
+        return user_dao._issue_login_response(user)
 
     except PyMongoError as exc:
         return handle_db_error(exc, "user login")
@@ -318,10 +227,10 @@ def google_id_token_login(
         ).to_response()
 
     try:
-        user, err = _upsert_google_user(claims)
+        user, err = user_dao._upsert_google_user(claims)
         if err:
             return err
-        return _issue_login_response(user, message="Google login successful")
+        return user_dao._issue_login_response(user, message="Google login successful")
     except PyMongoError as exc:
         return handle_db_error(exc, "google login")
     except Exception:
@@ -408,10 +317,10 @@ def google_oauth_callback(code: Optional[str] = Query(default=None), error: Opti
             ).to_response()
 
         claims = verify_google_id_token(raw_id_token)
-        user, err = _upsert_google_user(claims)
+        user, err = user_dao._upsert_google_user(claims)
         if err:
             return err
-        return _issue_login_response(user, message="Google login successful")
+        return user_dao._issue_login_response(user, message="Google login successful")
 
     except ValueError:
         return ResponseData(

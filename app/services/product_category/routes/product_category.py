@@ -9,28 +9,11 @@ from app.shared.models.base_model import utc_now
 from app.shared.models.product_category_model import ProductCategory
 from app.shared.security import get_optional_actor_id
 from app.shared.utils import ResponseData, clean_optional_str, handle_db_error, parse_object_id
+from app.shared.dao.product_category import ProductCategoryDao
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/product-categories", tags=["Product Categories"])
-
-
-def _get_active_category(category_id: str) -> tuple[Optional[ProductCategory], Any]:
-    oid = parse_object_id(category_id)
-    if not oid:
-        return None, ResponseData(
-            success=False,
-            errors="Invalid category id",
-            status=status.HTTP_400_BAD_REQUEST,
-        ).to_response()
-
-    category = ProductCategory.objects(id=oid, deleted_at=None).first()
-    if not category:
-        return None, ResponseData(
-            success=False,
-            errors="Product category not found",
-            status=status.HTTP_404_NOT_FOUND,
-        ).to_response()
-    return category, None
+product_category_dao = ProductCategoryDao()
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -121,7 +104,7 @@ def list_categories(include_inactive: bool = Query(default=False)):
 @router.get("/{category_id}", status_code=status.HTTP_200_OK)
 def get_category(category_id: str):
     try:
-        category, err = _get_active_category(category_id)
+        category, err = product_category_dao.get_category_by_id(category_id)
         if err:
             return err
         return ResponseData(
@@ -151,7 +134,7 @@ def update_category(
     actor_id: Optional[ObjectId] = Depends(get_optional_actor_id),
 ):
     try:
-        category, err = _get_active_category(category_id)
+        category, err = product_category_dao.get_category_by_id(category_id)
         if err:
             return err
 
@@ -218,7 +201,7 @@ def delete_category(
     actor_id: Optional[ObjectId] = Depends(get_optional_actor_id),
 ):
     try:
-        category, err = _get_active_category(category_id)
+        category, err = product_category_dao.get_category_by_id(category_id)
         if err:
             return err
 
