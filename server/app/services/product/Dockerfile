@@ -5,14 +5,15 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-COPY requirement.txt .
-RUN pip install --no-cache-dir -r requirement.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY server/app/__init__.py ./app/__init__.py
-COPY server/app/shared ./app/shared
-COPY server/app/services/__init__.py ./app/services/__init__.py
-COPY server/app/services/product ./app/services/product
+COPY server/__init__.py ./server/__init__.py
+COPY server/app/__init__.py ./server/app/__init__.py
+COPY server/app/shared ./server/app/shared
+COPY server/app/services/__init__.py ./server/app/services/__init__.py
+COPY server/app/services/product ./server/app/services/product
 
 EXPOSE 8002
 
-CMD ["sh", "-c", "uvicorn app.services.product.main:app --host 0.0.0.0 --port ${PORT:-8002}"]
+CMD ["sh", "-c", "uvicorn server.app.services.product.main:app --host 0.0.0.0 --port ${PORT:-8002}"]

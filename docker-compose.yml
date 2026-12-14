@@ -67,7 +67,7 @@ services:
   frontend:
     build:
       context: ./client
-      dockerfile: client/Dockerfile
+      dockerfile: Dockerfile
     container_name: ecommerce_frontend
     restart: unless-stopped
     depends_on:
