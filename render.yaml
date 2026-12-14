@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: ecommerce-auth-service
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./server/app/services/auth/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: ecommerce
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+
+  - type: web
+    name: ecommerce-product-category-service
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./server/app/services/product_category/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: ecommerce
+      - key: JWT_SECRET_KEY
+        sync: false
+
+  - type: web
+    name: ecommerce-product-service
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./server/app/services/product/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: ecommerce
+      - key: JWT_SECRET_KEY
+        sync: false
+
+  - type: web
+    name: ecommerce-frontend
+    runtime: static
+    staticPublishPath: ./client
