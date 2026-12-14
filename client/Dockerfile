@@ -8,7 +8,5 @@ COPY index.html /usr/share/nginx/html/index.html
 COPY styles.css /usr/share/nginx/html/styles.css
 COPY env.js /usr/share/nginx/html/env.js
 COPY app.js /usr/share/nginx/html/app.js
-COPY docker-entrypoint.sh /docker-entrypoint.d/40-env.sh
-RUN chmod +x /docker-entrypoint.d/40-env.sh
 
 EXPOSE 80
