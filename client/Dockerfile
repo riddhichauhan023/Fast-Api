@@ -1,11 +1,14 @@
 FROM nginx:1.27-alpine
 
-ENV BASE_URL=http://34.46.127.84
-ENV VITE_API_URL=$BASE_URL/v1.0
+ENV AUTH_UPSTREAM=http://auth:8000
+ENV CATEGORY_UPSTREAM=http://product_category:8001
+ENV PRODUCT_UPSTREAM=http://product:8002
+ENV NGINX_ENVSUBST_FILTER=^(AUTH_UPSTREAM|CATEGORY_UPSTREAM|PRODUCT_UPSTREAM)$
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY index.html /usr/share/nginx/html/index.html
 COPY styles.css /usr/share/nginx/html/styles.css
+COPY env.js /usr/share/nginx/html/env.js
 COPY app.js /usr/share/nginx/html/app.js
 
 EXPOSE 80
