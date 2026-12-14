@@ -1,6 +1,6 @@
 from mongoengine import FloatField, IntField, ReferenceField, StringField
-from app.shared.models.base_model import BaseAuditDocument
-from app.shared.models.product_category_model import ProductCategory
+from server.app.shared.models.base_model import BaseAuditDocument
+from server.app.shared.models.product_category_model import ProductCategory
 
 
 class Product(BaseAuditDocument):

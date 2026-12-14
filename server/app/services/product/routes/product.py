@@ -4,11 +4,11 @@ from bson import ObjectId
 from fastapi import APIRouter, Body, Depends, Query, status
 from mongoengine.errors import ValidationError as MongoValidationError
 from pymongo.errors import PyMongoError
-from app.shared.models.base_model import utc_now
-from app.shared.models.product_model import Product
-from app.shared.security import get_optional_actor_id
-from app.shared.utils import ResponseData, handle_db_error, parse_object_id
-from app.shared.dao.product_dao import ProductDao
+from server.app.shared.models.base_model import utc_now
+from server.app.shared.models.product_model import Product
+from server.app.shared.security import get_optional_actor_id
+from server.app.shared.utils import ResponseData, handle_db_error, parse_object_id
+from server.app.shared.dao.product_dao import ProductDao
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/products", tags=["Products"])

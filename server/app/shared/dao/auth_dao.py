@@ -1,8 +1,8 @@
-from app.shared.models.user_model import User
+from server.app.shared.models.user_model import User
 import re
 import secrets
-from app.shared.utils import ResponseData, clean_optional_str
-from app.shared.security import create_access_token
+from server.app.shared.utils import ResponseData, clean_optional_str
+from server.app.shared.security import create_access_token
 from fastapi import status
 from typing import Any, Optional
 import logging

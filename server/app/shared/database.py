@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from mongoengine import connect, disconnect
 from mongoengine.connection import get_connection
-from app.shared.config import settings
+from server.app.shared.config import settings
 
 
 def connect_db() -> None:

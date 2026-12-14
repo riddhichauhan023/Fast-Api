@@ -1,5 +1,5 @@
 from mongoengine import StringField
-from app.shared.models.base_model import BaseAuditDocument
+from server.app.shared.models.base_model import BaseAuditDocument
 
 
 class ProductCategory(BaseAuditDocument):

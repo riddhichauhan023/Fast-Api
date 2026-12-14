@@ -8,11 +8,11 @@ from fastapi.responses import RedirectResponse
 from mongoengine.errors import NotUniqueError, ValidationError as MongoValidationError
 from pymongo.errors import PyMongoError
 
-from app.shared.config import settings
-from app.shared.models.user_model import User
-from app.shared.security import verify_google_id_token
-from app.shared.utils import ResponseData, clean_optional_str, handle_db_error
-from app.shared.dao.auth_dao import UserDao
+from server.app.shared.config import settings
+from server.app.shared.models.user_model import User
+from server.app.shared.security import verify_google_id_token
+from server.app.shared.utils import ResponseData, clean_optional_str, handle_db_error
+from server.app.shared.dao.auth_dao import UserDao
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Auth"])

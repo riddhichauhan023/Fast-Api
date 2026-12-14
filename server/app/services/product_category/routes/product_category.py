@@ -5,11 +5,11 @@ from fastapi import APIRouter, Body, Depends, Query, status
 from mongoengine.errors import NotUniqueError, ValidationError as MongoValidationError
 from pymongo.errors import PyMongoError
 
-from app.shared.models.base_model import utc_now
-from app.shared.models.product_category_model import ProductCategory
-from app.shared.security import get_optional_actor_id
-from app.shared.utils import ResponseData, clean_optional_str, handle_db_error, parse_object_id
-from app.shared.dao.product_category import ProductCategoryDao
+from server.app.shared.models.base_model import utc_now
+from server.app.shared.models.product_category_model import ProductCategory
+from server.app.shared.security import get_optional_actor_id
+from server.app.shared.utils import ResponseData, clean_optional_str, handle_db_error
+from server.app.shared.dao.product_category import ProductCategoryDao
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/product-categories", tags=["Product Categories"])

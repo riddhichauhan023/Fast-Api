@@ -1,7 +1,7 @@
 from fastapi import FastAPI
-from app.services.product.routes.product import router as product_router
-from app.shared.database import db_lifespan
-from app.shared.utils import configure_cors
+from server.app.services.product.routes.product import router as product_router
+from server.app.shared.database import db_lifespan
+from server.app.shared.utils import configure_cors
 
 app = FastAPI(
     title="Product Microservice",

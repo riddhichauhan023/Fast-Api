@@ -1,6 +1,6 @@
 from mongoengine import DoesNotExist
 import logging
-from app.shared.models.product_category_model import ProductCategory
+from server.app.shared.models.product_category_model import ProductCategory
 
 _logger = logging.getLogger(__name__)
 
