@@ -1,6 +1,12 @@
-const DEFAULT_URLS = window.location.port === "3000" || window.location.port === "" || window.location.port === "80"
-  ? { authUrl: "/api", categoryUrl: "/api", productUrl: "/api" }
-  : { authUrl: "http://localhost:8000", categoryUrl: "http://localhost:8001", productUrl: "http://localhost:8002" };
+const ENV_API_URL = window.__ENV__ && window.__ENV__.VITE_API_URL
+  ? window.__ENV__.VITE_API_URL.replace(/\/+$/, "")
+  : "";
+
+const DEFAULT_URLS = ENV_API_URL
+  ? { authUrl: ENV_API_URL, categoryUrl: ENV_API_URL, productUrl: ENV_API_URL }
+  : window.location.port === "3000" || window.location.port === "" || window.location.port === "80"
+    ? { authUrl: "/api", categoryUrl: "/api", productUrl: "/api" }
+    : { authUrl: "http://localhost:8000", categoryUrl: "http://localhost:8001", productUrl: "http://localhost:8002" };
 
 function loadUrls() {
   try {
