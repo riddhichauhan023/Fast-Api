@@ -2,6 +2,8 @@ server {
     listen 80;
     server_name _;
 
+    resolver 127.0.0.11 8.8.8.8 valid=30s ipv6=off;
+
     root /usr/share/nginx/html;
     index index.html;
 
@@ -10,37 +12,49 @@ server {
     }
 
     location = /api/health/auth {
+        set $auth_upstream "${AUTH_UPSTREAM}";
+        rewrite ^ /health break;
         proxy_ssl_server_name on;
-        proxy_pass ${AUTH_UPSTREAM}/health;
+        proxy_pass $auth_upstream;
     }
 
     location = /api/health/category {
+        set $category_upstream "${CATEGORY_UPSTREAM}";
+        rewrite ^ /health break;
         proxy_ssl_server_name on;
-        proxy_pass ${CATEGORY_UPSTREAM}/health;
+        proxy_pass $category_upstream;
     }
 
     location = /api/health/product {
+        set $product_upstream "${PRODUCT_UPSTREAM}";
+        rewrite ^ /health break;
         proxy_ssl_server_name on;
-        proxy_pass ${PRODUCT_UPSTREAM}/health;
+        proxy_pass $product_upstream;
     }
 
     location /api/auth/ {
+        set $auth_upstream "${AUTH_UPSTREAM}";
+        rewrite ^/api/auth/(.*)$ /auth/$1 break;
         proxy_ssl_server_name on;
-        proxy_pass ${AUTH_UPSTREAM}/auth/;
+        proxy_pass $auth_upstream;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
     }
 
     location /api/product-categories {
+        set $category_upstream "${CATEGORY_UPSTREAM}";
+        rewrite ^/api(/product-categories.*)$ $1 break;
         proxy_ssl_server_name on;
-        proxy_pass ${CATEGORY_UPSTREAM}/product-categories;
+        proxy_pass $category_upstream;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
     }
 
     location /api/products {
+        set $product_upstream "${PRODUCT_UPSTREAM}";
+        rewrite ^/api(/products.*)$ $1 break;
         proxy_ssl_server_name on;
-        proxy_pass ${PRODUCT_UPSTREAM}/products;
+        proxy_pass $product_upstream;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
     }
