@@ -2,7 +2,7 @@ server {
     listen 80;
     server_name _;
 
-    resolver 127.0.0.11 8.8.8.8 valid=30s ipv6=off;
+    resolver ${NGINX_RESOLVER} valid=30s ipv6=off;
 
     root /usr/share/nginx/html;
     index index.html;
