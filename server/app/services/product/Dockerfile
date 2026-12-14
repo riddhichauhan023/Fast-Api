@@ -8,10 +8,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY requirement.txt .
 RUN pip install --no-cache-dir -r requirement.txt
 
-COPY app/__init__.py ./app/__init__.py
-COPY app/shared ./app/shared
-COPY app/services/__init__.py ./app/services/__init__.py
-COPY app/services/product ./app/services/product
+COPY server/app/__init__.py ./app/__init__.py
+COPY server/app/shared ./app/shared
+COPY server/app/services/__init__.py ./app/services/__init__.py
+COPY server/app/services/product ./app/services/product
 
 EXPOSE 8002
 

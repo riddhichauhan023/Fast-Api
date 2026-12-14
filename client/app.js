@@ -378,8 +378,21 @@ document.getElementById("reset-urls-btn").addEventListener("click", () => {
   checkHealth();
 });
 
+async function detectApiMode() {
+  if (localStorage.getItem("ecom_urls") || urls.authUrl !== "/api") return;
+  try {
+    const res = await fetch("/api/health/auth");
+    if (!res.ok) throw new Error("no proxy");
+  } catch {
+    urls = { authUrl: "http://localhost:8000", categoryUrl: "http://localhost:8001", productUrl: "http://localhost:8002" };
+    syncSettingsInputs();
+  }
+}
+
 // Init
 syncSettingsInputs();
 renderSession();
-checkHealth();
-loadCategories().then(loadProducts);
+detectApiMode().then(() => {
+  checkHealth();
+  loadCategories().then(loadProducts);
+});
