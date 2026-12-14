@@ -1,0 +1,47 @@
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location = /api/health/auth {
+        proxy_ssl_server_name on;
+        proxy_pass ${AUTH_UPSTREAM}/health;
+    }
+
+    location = /api/health/category {
+        proxy_ssl_server_name on;
+        proxy_pass ${CATEGORY_UPSTREAM}/health;
+    }
+
+    location = /api/health/product {
+        proxy_ssl_server_name on;
+        proxy_pass ${PRODUCT_UPSTREAM}/health;
+    }
+
+    location /api/auth/ {
+        proxy_ssl_server_name on;
+        proxy_pass ${AUTH_UPSTREAM}/auth/;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /api/product-categories {
+        proxy_ssl_server_name on;
+        proxy_pass ${CATEGORY_UPSTREAM}/product-categories;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /api/products {
+        proxy_ssl_server_name on;
+        proxy_pass ${PRODUCT_UPSTREAM}/products;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
