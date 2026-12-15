@@ -12,49 +12,49 @@ server {
     }
 
     location = /api/health/auth {
-        set $auth_upstream "${AUTH_UPSTREAM}";
+        set $api_upstream "${API_URL}";
         rewrite ^ /health break;
         proxy_ssl_server_name on;
-        proxy_pass $auth_upstream;
+        proxy_pass $api_upstream;
     }
 
     location = /api/health/category {
-        set $category_upstream "${CATEGORY_UPSTREAM}";
+        set $api_upstream "${API_URL}";
         rewrite ^ /health break;
         proxy_ssl_server_name on;
-        proxy_pass $category_upstream;
+        proxy_pass $api_upstream;
     }
 
     location = /api/health/product {
-        set $product_upstream "${PRODUCT_UPSTREAM}";
+        set $api_upstream "${API_URL}";
         rewrite ^ /health break;
         proxy_ssl_server_name on;
-        proxy_pass $product_upstream;
+        proxy_pass $api_upstream;
     }
 
     location /api/auth/ {
-        set $auth_upstream "${AUTH_UPSTREAM}";
+        set $api_upstream "${API_URL}";
         rewrite ^/api/auth/(.*)$ /auth/$1 break;
         proxy_ssl_server_name on;
-        proxy_pass $auth_upstream;
+        proxy_pass $api_upstream;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
     }
 
     location /api/product-categories {
-        set $category_upstream "${CATEGORY_UPSTREAM}";
+        set $api_upstream "${API_URL}";
         rewrite ^/api(/product-categories.*)$ $1 break;
         proxy_ssl_server_name on;
-        proxy_pass $category_upstream;
+        proxy_pass $api_upstream;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
     }
 
     location /api/products {
-        set $product_upstream "${PRODUCT_UPSTREAM}";
+        set $api_upstream "${API_URL}";
         rewrite ^/api(/products.*)$ $1 break;
         proxy_ssl_server_name on;
-        proxy_pass $product_upstream;
+        proxy_pass $api_upstream;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
     }
