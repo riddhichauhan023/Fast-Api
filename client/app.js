@@ -386,6 +386,8 @@ document.getElementById("reset-urls-btn").addEventListener("click", () => {
 
 async function detectApiMode() {
   if (localStorage.getItem("ecom_urls") || urls.authUrl !== "/api") return;
+  const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  if (!isLocal) return;
   try {
     const res = await fetch("/api/health/auth");
     if (!res.ok) throw new Error("no proxy");
