@@ -36,19 +36,19 @@ class Settings(BaseSettings):
     @property
     def resolved_mongo_uri(self) -> str:
         if self.mongo_uri:
-            return self.mongo_uri
-
-        if self.mongo_user and self.mongo_password:
+            url = self.mongo_uri
+        elif self.mongo_user and self.mongo_password:
             user = quote_plus(self.mongo_user)
             password = quote_plus(self.mongo_password)
             url = (
                 f"mongodb://{user}:{password}@{self.mongo_host}:{self.mongo_port}"
                 f"/{self.mongo_db}?authSource={quote_plus(self.mongo_auth_source)}"
             )
-            _logger.info("--------url----- %s", url)
-            return url
+        else:
+            url = f"mongodb://{self.mongo_host}:{self.mongo_port}/{self.mongo_db}"
 
-        return f"mongodb://{self.mongo_host}:{self.mongo_port}/{self.mongo_db}"
+        _logger.info("--------url----- %s", url)
+        return url
 
 
 settings = Settings()

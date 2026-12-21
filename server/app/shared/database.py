@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import certifi
 from fastapi import FastAPI
 from mongoengine import connect, disconnect
 from mongoengine.connection import get_connection
@@ -10,11 +11,16 @@ def connect_db() -> None:
     try:
         get_connection()
     except Exception:
-        connect(
-            db=settings.mongo_db,
-            host=settings.resolved_mongo_uri,
-            uuidRepresentation="standard",
-        )
+        uri = settings.resolved_mongo_uri
+        kwargs = {
+            "db": settings.mongo_db,
+            "host": uri,
+            "uuidRepresentation": "standard",
+        }
+        if uri.startswith("mongodb+srv://") or "tls=true" in uri.lower() or "ssl=true" in uri.lower():
+            kwargs["tlsCAFile"] = certifi.where()
+
+        connect(**kwargs)
 
 
 def disconnect_db() -> None:

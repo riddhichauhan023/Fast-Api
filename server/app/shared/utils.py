@@ -81,6 +81,16 @@ def handle_db_error(exc: PyMongoError, action: str) -> JSONResponse:
     ).to_response()
 
 
+def configure_logging(level: int = logging.INFO) -> None:
+    """Configure root logging so INFO+ logs from all microservices appear in stdout."""
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        force=True,
+    )
+    logging.getLogger().setLevel(level)
+
+
 def configure_cors(app: FastAPI) -> None:
     """Enable CORS for local frontend and containerized UI origins."""
     app.add_middleware(
