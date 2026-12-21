@@ -10,11 +10,11 @@ services:
     networks:
       - app_network
 
-  api:
+  auth:
     build:
       context: .
-      dockerfile: server/Dockerfile
-    container_name: ecommerce_api
+      dockerfile: server/app/services/auth/Dockerfile
+    container_name: auth_service
     restart: unless-stopped
     environment:
       - MONGO_URI=mongodb://mongo:27017/ecommerce
@@ -30,6 +30,40 @@ services:
     networks:
       - app_network
 
+  product_category:
+    build:
+      context: .
+      dockerfile: server/app/services/product_category/Dockerfile
+    container_name: product_category_service
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/ecommerce
+      - MONGO_DB=ecommerce
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-secret-key-in-production}
+    depends_on:
+      - mongo
+    ports:
+      - "8001:8001"
+    networks:
+      - app_network
+
+  product:
+    build:
+      context: .
+      dockerfile: server/app/services/product/Dockerfile
+    container_name: product_service
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/ecommerce
+      - MONGO_DB=ecommerce
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-secret-key-in-production}
+    depends_on:
+      - mongo
+    ports:
+      - "8002:8002"
+    networks:
+      - app_network
+
   frontend:
     build:
       context: ./client
@@ -37,10 +71,14 @@ services:
     container_name: ecommerce_frontend
     restart: unless-stopped
     environment:
-      - API_URL=http://api:8000
+      - AUTH_UPSTREAM=http://auth:8000
+      - CATEGORY_UPSTREAM=http://product_category:8001
+      - PRODUCT_UPSTREAM=http://product:8002
       - NGINX_RESOLVER=127.0.0.11
     depends_on:
-      - api
+      - auth
+      - product_category
+      - product
     ports:
       - "3000:80"
     networks:

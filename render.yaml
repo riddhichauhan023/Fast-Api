@@ -1,10 +1,10 @@
 services:
   - type: web
-    name: ecommerce-api
+    name: ecommerce-auth-service
     runtime: docker
     plan: free
     dockerContext: .
-    dockerfilePath: ./server/Dockerfile
+    dockerfilePath: ./server/app/services/auth/Dockerfile
     healthCheckPath: /health
     envVars:
       - key: MONGO_URI
@@ -21,13 +21,47 @@ services:
         sync: false
 
   - type: web
+    name: ecommerce-product-category-service
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./server/app/services/product_category/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: ecommerce
+      - key: JWT_SECRET_KEY
+        sync: false
+
+  - type: web
+    name: ecommerce-product-service
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./server/app/services/product/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: ecommerce
+      - key: JWT_SECRET_KEY
+        sync: false
+
+  - type: web
     name: ecommerce-frontend
     runtime: docker
     plan: free
     dockerContext: ./client
     dockerfilePath: ./client/Dockerfile
     envVars:
-      - key: API_URL
+      - key: AUTH_UPSTREAM
+        sync: false
+      - key: CATEGORY_UPSTREAM
+        sync: false
+      - key: PRODUCT_UPSTREAM
         sync: false
       - key: NGINX_RESOLVER
         value: 8.8.8.8

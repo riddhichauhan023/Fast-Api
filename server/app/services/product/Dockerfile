@@ -16,4 +16,5 @@ COPY server/app/services/product ./server/app/services/product
 
 EXPOSE 8002
 
-CMD ["sh", "-c", "uvicorn server.app.services.product.main:app --host 0.0.0.0 --port ${PORT:-8002}"]
+#CMD ["sh", "-c", "uvicorn server.app.services.product.main:app --host 0.0.0.0 --port ${PORT:-8002}"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
