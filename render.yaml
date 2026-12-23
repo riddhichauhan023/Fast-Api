@@ -6,6 +6,11 @@ services:
     dockerContext: .
     dockerfilePath: ./server/app/services/auth/Dockerfile
     healthCheckPath: /health
+    buildFilter:
+      paths:
+        - server/app/services/auth/**
+        - server/app/shared/**
+        - requirements.txt
     envVars:
       - key: MONGO_URI
         sync: false
@@ -27,6 +32,11 @@ services:
     dockerContext: .
     dockerfilePath: ./server/app/services/product_category/Dockerfile
     healthCheckPath: /health
+    buildFilter:
+      paths:
+        - server/app/services/product_category/**
+        - server/app/shared/**
+        - requirements.txt
     envVars:
       - key: MONGO_URI
         sync: false
@@ -42,6 +52,11 @@ services:
     dockerContext: .
     dockerfilePath: ./server/app/services/product/Dockerfile
     healthCheckPath: /health
+    buildFilter:
+      paths:
+        - server/app/services/product/**
+        - server/app/shared/**
+        - requirements.txt
     envVars:
       - key: MONGO_URI
         sync: false
@@ -56,6 +71,9 @@ services:
     plan: free
     dockerContext: ./client
     dockerfilePath: ./client/Dockerfile
+    buildFilter:
+      paths:
+        - client/**
     envVars:
       - key: AUTH_UPSTREAM
         sync: false
